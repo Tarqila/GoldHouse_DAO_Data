@@ -1,6 +1,6 @@
 # ui-theme · 平台界面主题插画
 
-平台当前使用 4 张 AI 生成插画（木刻版画风，已灰度处理），存放于代码仓库工作区 `platform/client/public/assets/`：
+平台当前使用 4 张 AI 生成插画（木刻版画风，已灰度处理，作证据图非装饰），2026-12-17 由 kiri 经 fine-grained PAT 补传：
 
 | 文件 | 用途 | 首页位置 |
 |---|---|---|
@@ -9,6 +9,4 @@
 | vault.jpg | 库府：赏金入库，积分可考 | 任务大厅 |
 | ledger.jpg | 档案账册：火漆封印的存卷 | 公示板块 |
 
-**待补传**：此 4 张为二进制 JPG，需用户提供 GitHub fine-grained PAT（Contents 读写权限，建议限定本仓库）后经 git 补传至本目录，或在本机配置 git 凭据后直接推送。
-
-—— 2026-12-17 存档初始化（kiri）
+对应代码仓库：`Tarqila/GANA-TOOL` 分支 `GoldHouse_DAO`，前端引用路径 `client/public/assets/`（构建时随 dist 伺服）。
