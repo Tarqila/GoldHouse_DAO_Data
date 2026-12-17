@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoldHouse DAO 制度体系 · v1.7</title>
+<style>
+  :root{
+    --bg:#F7F3E8; --ink:#123B2F; --brass:#B08D3E; --red:#9E3B2B;
+    --gray:#6B6B60; --line:#D8CFBB; --body:#2E3B33;
+    --card:#FDFBF5; --brass-soft:#EFE6D2;
+    --serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--body);font-family:var(--sans);font-size:15px;line-height:1.75}
+  ::selection{background:var(--brass);color:#fff}
+
+  /* 顶部进度条 */
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--brass);z-index:99;transition:width .1s linear}
+
+  /* 顶部导航 */
+  nav{position:sticky;top:0;z-index:98;background:rgba(247,243,232,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav-inner{max-width:1080px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .nav-brand{font-family:var(--serif);font-weight:700;color:var(--ink);font-size:16px;letter-spacing:.5px;white-space:nowrap}
+  .nav-brand em{font-style:normal;color:var(--brass);font-size:12px;margin-left:8px;letter-spacing:2px}
+  .nav-links{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+  .nav-links a{color:var(--gray);text-decoration:none;font-size:13.5px;padding:5px 12px;border-radius:99px;transition:all .25s}
+  .nav-links a:hover{color:var(--ink);background:var(--brass-soft)}
+  .nav-links a.active{color:#fff;background:var(--ink)}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* Hero */
+  .hero{padding:88px 0 56px;position:relative}
+  .hero .kicker{color:var(--brass);font-size:12px;letter-spacing:4px;font-weight:700}
+  .hero h1{font-family:var(--serif);color:var(--ink);font-size:clamp(30px,5vw,46px);line-height:1.35;margin:14px 0 18px}
+  .hero .sub{color:var(--gray);font-size:16px;max-width:640px}
+  .hero .badges{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+  .badge{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:8px;padding:12px 18px;min-width:170px;transition:transform .3s,box-shadow .3s}
+  .badge:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(18,59,47,.10)}
+  .badge b{display:block;color:var(--ink);font-size:20px;font-family:var(--serif)}
+  .badge span{color:var(--gray);font-size:12.5px}
+  .hero-meta{margin-top:26px;color:var(--gray);font-size:12.5px;letter-spacing:1px}
+
+  /* 章节标题 */
+  section{padding:56px 0 8px;scroll-margin-top:70px}
+  .sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:28px}
+  .sec-letter{font-family:var(--serif);font-size:44px;font-weight:700;color:var(--brass);line-height:1}
+  .sec-head h2{font-family:var(--serif);color:var(--ink);font-size:26px}
+  .sec-head p{color:var(--gray);font-size:13.5px;margin-left:auto;text-align:right;max-width:420px}
+
+  /* 全景面板 */
+  .layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .layer-panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;transition:box-shadow .3s}
+  .layer-panel:hover{box-shadow:0 10px 30px rgba(18,59,47,.10)}
+  .layer-panel h3{font-family:var(--serif);color:var(--ink);font-size:19px;margin-bottom:4px}
+  .layer-panel .cnt{color:var(--brass);font-size:12px;letter-spacing:2px;font-weight:700}
+  .layer-panel .desc{color:var(--gray);font-size:13px;margin:8px 0 14px}
+  .doc-links{display:flex;flex-direction:column;gap:2px}
+  .doc-links a{display:flex;align-items:baseline;gap:10px;color:var(--body);text-decoration:none;font-size:13.5px;padding:6px 8px;border-radius:6px;transition:background .2s,color .2s}
+  .doc-links a:hover{background:var(--brass-soft);color:var(--ink)}
+  .doc-links a b{font-family:var(--serif);color:var(--brass);font-size:13px;min-width:34px}
+  .doc-links a.removed{color:var(--gray);text-decoration:line-through}
+  .doc-links a.secret b{color:var(--red)}
+  .panel-note{margin-top:12px;font-size:12px;color:var(--red)}
+
+  /* 文档卡片 */
+  .doc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+  article.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;scroll-margin-top:80px;transition:transform .3s,box-shadow .3s}
+  article.doc:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(18,59,47,.12)}
+  .doc-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .doc-head .doc-no{font-family:var(--serif);font-weight:700;color:var(--brass);font-size:16px}
+  .doc-head .doc-name{font-family:var(--serif);font-weight:700;color:var(--ink);font-size:17px}
+  .doc-head .doc-no,.doc-head .doc-name{text-decoration:none}
+  a.doc-title{display:flex;align-items:baseline;gap:10px;color:inherit}
+  a.doc-title:hover .doc-name{color:var(--brass)}
+  .doc-ver{margin-left:auto;color:var(--gray);font-size:11.5px;white-space:nowrap}
+  .doc-flag{font-size:11px;font-weight:700;color:#fff;background:var(--red);border-radius:4px;padding:2px 8px;letter-spacing:1px}
+  .doc-flag.gold{background:var(--brass)}
+  .doc-tag{color:var(--gray);font-size:13px;margin:10px 0 0}
+  article.doc details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+  article.doc summary{cursor:pointer;color:var(--brass);font-size:13px;font-weight:700;list-style:none;user-select:none}
+  article.doc summary::before{content:"▸ ";font-family:var(--serif)}
+  article.doc details[open] summary::before{content:"▾ "}
+  article.doc summary:hover{color:var(--ink)}
+  article.doc ul{margin:10px 0 4px 18px;font-size:13.5px}
+  article.doc li{margin-bottom:7px}
+  article.doc li::marker{color:var(--brass)}
+  article.doc.secret-card{border-left:3px solid var(--red)}
+  article.doc.removed-card{border-style:dashed;opacity:.75}
+  article.doc.removed-card .doc-name{text-decoration:line-through}
+  .doc-foot{margin-top:12px;font-size:11.5px;color:var(--gray)}
+  .doc-foot a{color:var(--brass);text-decoration:none}
+  .doc-foot a:hover{text-decoration:underline}
+
+  /* 演进预留 */
+  .roadmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+  .future{background:linear-gradient(135deg,#123B2F 0%,#1B4A3C 100%);border-radius:14px;padding:24px 26px;color:#F7F3E8}
+  .future h3{font-family:var(--serif);font-size:19px;color:#C9A869;margin-bottom:6px}
+  .future .f-tag{font-size:12px;letter-spacing:2px;color:#8FA598;font-weight:700}
+  .future ul{margin:12px 0 0 18px;font-size:13.5px}
+  .future li{margin-bottom:8px}
+  .future li::marker{color:#C9A869}
+  .future .cond{margin-top:14px;padding-top:12px;border-top:1px solid #3A5A4C;font-size:12.5px;color:#CFC9B8}
+
+  /* 底部 */
+  footer{margin-top:72px;background:var(--ink);color:#CFC9B8;padding:40px 0 48px;font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  footer b{color:#F7F3E8;font-family:var(--serif)}
+  footer .disc{max-width:560px;line-height:1.8}
+
+  #toTop{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:50%;border:none;background:var(--ink);color:#F7F3E8;font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;transform:translateY(8px);z-index:97}
+  #toTop.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+  #toTop:hover{background:var(--brass)}
+
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+  @media (max-width:640px){.sec-head p{display:none}.hero{padding:56px 0 40px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">GoldHouse DAO<em>制度体系 v1.7</em></div>
+    <div class="nav-links" id="navLinks">
+      <a href="#overview" class="active">全景</a>
+      <a href="#principles">设计原则</a>
+      <a href="#layerB">B 治理层</a>
+      <a href="#layerC">C 合规层</a>
+      <a href="#layerD">D 运营层</a>
+      <a href="#roadmap">演进预留</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <div class="kicker reveal">GOLDHOUSE DAO · INSTITUTIONAL SYSTEM</div>
+  <h1 class="reveal">一套为「纯贡献」而生的<br>DAO 制度体系</h1>
+  <p class="sub reveal">23 份制度文件 · 三层结构（治理 / 合规 / 运营）· 境外主体逻辑 · 境内红线隔离 · 纯积分激励。点击任意编号，直达该文件的详细规定。</p>
+  <div class="badges reveal">
+    <div class="badge"><b>无资金池</b><span>DAO 不经手资金，不作支付主体</span></div>
+    <div class="badge"><b>不发代币</b><span>境内人员积分仅哈希存证</span></div>
+    <div class="badge"><b>无固定报酬</b><span>只按 C08 报销实际花费</span></div>
+    <div class="badge"><b>纯积分贡献</b><span>不设评比，积分只按标准发放</span></div>
+  </div>
+  <div class="hero-meta reveal">版本 v1.7 · 2026-12-12 · 与制度文档包（B01–B08 / C01–C08 / D01–D08）同步</div>
+</header>
+
+<!-- ============ 制度全景 ============ -->
+<section id="overview" class="wrap" data-spy>
+  <div class="sec-head reveal">
+    <span class="sec-letter">◎</span>
+    <h2>制度全景</h2>
+    <p>23 份文件、三层各司其职；C03 编号留空（原销售合同已移除），B08 为全员适用的最小保密制度</p>
+  </div>
+  <div class="layers">
+    <div class="layer-panel reveal">
+      <div class="cnt">LAYER B</div>
+      <h3>DAO 治理层 · 8 份</h3>
+      <p class="desc">权力怎么分、事怎么决——章程定根本，手册分权责，流程管提案，规则管投票，制度防利益冲突，仲裁给争议终局；长老会授予名誉，保密制度守住提案成形前。</p>
+      <div class="doc-links">
+        <a href="#B01"><b>B01</b><span>DAO 章程</span></a>
+        <a href="#B02"><b>B02</b><span>组织与角色手册</span></a>
+        <a href="#B03"><b>B03</b><span>治理提案流程规范</span></a>
+        <a href="#B04"><b>B04</b><span>投票与决策规则</span></a>
+        <a href="#B05"><b>B05</b><span>利益冲突与回避制度</span></a>
+        <a href="#B06"><b>B06</b><span>争议解决与吹哨人保护制度</span></a>
+        <a href="#B07"><b>B07</b><span>长老会章程</span></a>
+        <a href="#B08"><b>B08</b><span>未成案提案保密制度</span></a>
+      </div>
+    </div>
+    <div class="layer-panel reveal">
+      <div class="cnt">LAYER C</div>
+      <h3>合规层 · 7 份</h3>
+      <p class="desc">红线在哪、怎么守住——以 C01 为母法，对非吸四要件、42 号文、广告、传销、外汇逐条设防，境内客户与境内人员双向隔离。</p>
+      <div class="doc-links">
+        <a href="#C01"><b>C01</b><span>合规红线手册（母法）</span></a>
+        <a href="#C02"><b>C02</b><span>对外宣传与话术负面清单</span></a>
+        <a href="#C03" class="removed"><b>C03</b><span>（已移除：销售合同属商业主体文件）</span></a>
+        <a href="#C04"><b>C04</b><span>风险提示与免责声明</span></a>
+        <a href="#C05"><b>C05</b><span>活动（沙龙）合规备案规范</span></a>
+        <a href="#C06"><b>C06</b><span>反洗钱与资金来源审查制度</span></a>
+        <a href="#C07"><b>C07</b><span>境内客户准入与地域限制政策</span></a>
+        <a href="#C08"><b>C08</b><span>费用报销与象征性补贴规则</span></a>
+      </div>
+    </div>
+    <div class="layer-panel reveal">
+      <div class="cnt">LAYER D</div>
+      <h3>运营层 · 8 份</h3>
+      <p class="desc">日常怎么跑——积分预算管额度，任务悬赏管发放，积分成就管荣誉，危机预案管突发，品牌物料管出口，部门 SOP 管分工，透明度月报管监督；D08 为未来预留。</p>
+      <div class="doc-links">
+        <a href="#D01"><b>D01</b><span>年度预算与积分拨款制度</span></a>
+        <a href="#D02"><b>D02</b><span>任务与悬赏管理规范</span></a>
+        <a href="#D03"><b>D03</b><span>贡献积分与成就制度</span></a>
+        <a href="#D04"><b>D04</b><span>危机公关应急预案</span></a>
+        <a href="#D05"><b>D05</b><span>品牌与物料使用规范</span></a>
+        <a href="#D06"><b>D06</b><span>部门工作规程 SOP</span></a>
+        <a href="#D07"><b>D07</b><span>信息披露与透明度月报制度</span></a>
+        <a href="#D08"><b>D08</b><span>角色与成就 NFT 凭证规范（演进预留）</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 设计原则 ============ -->
+<section id="principles" class="wrap" data-spy>
+  <div class="sec-head reveal">
+    <span class="sec-letter">◈</span>
+    <h2>四条设计原则，每一条都对着法律红线</h2>
+    <p>对应文件：C01 合规红线手册 · C07 境内准入政策 · C08 费用报销规则 · D03 积分成就制度</p>
+  </div>
+  <div class="doc-grid">
+    <article class="doc reveal">
+      <div class="doc-head"><span class="doc-no">01</span><span class="doc-name">境外主体逻辑——注册地不是护身符</span></div>
+      <p class="doc-tag">刑事管辖看行为地与结果地：客户、资金、下线在境内，境外注册照追不误。银发〔2026〕42 号专章针对"境外主体向境内提供服务"，手册逐条落到制度动作。</p>
+    </article>
+    <article class="doc reveal">
+      <div class="doc-head"><span class="doc-no">02</span><span class="doc-name">双向隔离——境内只有两种身份</span></div>
+      <p class="doc-tag">境内客户只是「服务消费者」，境内成员只是「松散贡献者」——无报酬，仅按 C08 报销实际花费。不发展人员计酬，不收入门费，不碰涉币。</p>
+    </article>
+    <article class="doc reveal">
+      <div class="doc-head"><span class="doc-no">03</span><span class="doc-name">纯积分激励——三不原则写进根本条款</span></div>
+      <p class="doc-tag">不兑换现金、不承诺经济利益、不设二级市场。积分只记录贡献，承载荣誉与治理权；修改三不原则须 90% 超级多数 + 四部负责人一致 + 30 天冷却期。</p>
+    </article>
+    <article class="doc reveal">
+      <div class="doc-head"><span class="doc-no">04</span><span class="doc-name">无评比——无薪酬，就没有评比动力</span></div>
+      <p class="doc-tag">不设评比、不设达标线，积分只在任务验收与提案采纳时按标准发放。达标晋级（P2→P1→竞争 P0）留待制度成熟后启动，见演进预留与 D03 附注。</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ B 层 · DAO 治理层 ============ -->
+<section id="layerB" class="wrap" data-spy>
+  <div class="sec-head reveal">
+    <span class="sec-letter">B</span>
+    <h2>DAO 治理层 · 8 份</h2>
+    <p>权力怎么分、事怎么决；治理层文件之间以编号互相引用，修订一律走 B03 提案流程</p>
+  </div>
+  <div class="doc-grid">
+
+    <article class="doc reveal" id="B01">
+      <div class="doc-head"><a class="doc-title" href="#B01"><span class="doc-no">B01</span><span class="doc-name">DAO 章程</span></a><span class="doc-ver">v1.1</span></div>
+      <p class="doc-tag">根本法：非融资主体声明、无资金池、不发代币、不经手资金、修宪程序与解散条款。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>根本条款：不持资金池、不发不兑代币、不承诺任何回报、不是投资工具——对应《刑法》第 176 条非吸四要件逐项否定</li>
+          <li>境内合规优先级：与 C01/C02/C07/C08 冲突时以更严格者为准</li>
+          <li>与商业主体相互独立：公司管钱、DAO 管事；年度积分预算不构成支付义务</li>
+          <li>成员三级 P0/P1/P2；权力分立——提案权、审核权、执行权分离</li>
+          <li>修宪：根本条款须 90% 超级多数 + 四部负责人一致 + 30 天冷却期；任何赋予集资能力的修订自始无效</li>
+          <li>治理架构：四部 + 主理人 + 协同者 + 双层仲裁 + 长老会（名誉性议事机构）</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#C01">C01</a> · <a href="#B02">B02</a> · <a href="#B03">B03</a> · <a href="#B07">B07</a> · <a href="#D03">D03</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="B02">
+      <div class="doc-head"><a class="doc-title" href="#B02"><span class="doc-no">B02</span><span class="doc-name">组织与角色手册</span></a><span class="doc-ver">v1.2</span></div>
+      <p class="doc-tag">P0 / P1 / P2 / 协同者 / 主理人 / 长老会席位的权责、任期与罢免。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>P0 部门负责人：战略制定、人事任命、本部门事项一票否决；任期一年可连任一次，罢免须全员投票三分之二</li>
+          <li>P1 部门成员：松散认领制、无固定工作量；本部门任务兜底承接</li>
+          <li>P2 贡献者：全网开放、注册即得，可投票、接任务、提提案</li>
+          <li>协同者：跨部门联络唯一通道；主理人：统筹与外联，无合规豁免权、无积分发放决定权</li>
+          <li>长老会席位（名誉职）：主理人提名 + 四部联署 + 公示 7 天；礼遇给足、实职禁任</li>
+          <li>利益冲突前置：入职签署声明，当裁判就不要当运动员（见 <a href="#B05">B05</a>）</li>
+          <li>治理部门准入限制：以业绩、拉新促单等结果性收入为主的市场侧高业绩人员，不得加入治理部门、不得任审核岗位——利益结构与裁判角色天然冲突，与 B08 部门边界保密构成双重隔离</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#B01">B01</a> · <a href="#B07">B07</a> · <a href="#D06">D06</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="B03">
+      <div class="doc-head"><a class="doc-title" href="#B03"><span class="doc-no">B03</span><span class="doc-name">治理提案流程规范</span></a><span class="doc-ver">v1.2</span></div>
+      <p class="doc-tag">提案四级分级、流程（市场类含长老会先议）、模板、时限与复议。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>分级：A 修宪级（90% + 四部一致 + 30 天冷）／B 制度级（2/3）／C 业务级（1/2）／D 任务级（部门审批）</li>
+          <li>流程：起草 → 部门预审 → 合规预审 →〔市场类：长老会先议 5 个工作日〕→ 公示 → 投票 → 执行 → 归档</li>
+          <li>合规预审有权直接驳回，且无默示通过；实名署名，匿名提案不予受理</li>
+          <li>公示期：A 30 天 / B 14 天 / C 7 天；通过后按级别设等待期再执行</li>
+          <li>驳回须书面载明依据；同一事项以三次为限，复议一次</li>
+          <li>被采纳提案（B 级及以上）给予积分奖励，提案人享成果署名权</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#B01">B01</a> · <a href="#B04">B04</a> · <a href="#B07">B07</a> · <a href="#C01">C01</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="B04">
+      <div class="doc-head"><a class="doc-title" href="#B04"><span class="doc-no">B04</span><span class="doc-name">投票与决策规则</span></a><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">一人一票 + 积分限权附加票、quorum、防偷袭、平票僵局与链上存证。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>一人一票基础权；积分附加票每满【100】分 1 张、上限 5 张/人，仅适用 C 级及以下——A 级一律一人一票</li>
+          <li>法定人数 30%，不足则延长 7 天一次，二次不足提案退回</li>
+          <li>防后期偷袭：达到 quorum 后不得提前截止，须跑满最短周期</li>
+          <li>平票：跨部门事项主理人投决定票；全局事项平票视为未通过；同一事项 6 个月内不得再发起</li>
+          <li>境内人员投票记录仅哈希存证；境外可用 SBT 存证；不使用可转账代币</li>
+          <li>禁止买卖票、多账号刷票、威胁利诱投票——违者除名</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#B03">B03</a> · <a href="#D03">D03</a> · <a href="#C07">C07</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="B05">
+      <div class="doc-head"><a class="doc-title" href="#B05"><span class="doc-no">B05</span><span class="doc-name">利益冲突与回避制度</span></a><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">当裁判就不要当运动员：申报、回避、违规处理与关联交易审查。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>冲突定义五项：本人或近亲属经济权益、竞争/合作方任职、交易关系、额外利益、上下线计酬关系</li>
+          <li>三层申报：入职申报 + 年度更新（无变化也需书面确认）+ 重大事项 7 日内即时申报，记录哈希上链</li>
+          <li>应回避未回避：该次表决/审核无效 + 暂停权限 30 天；隐瞒谋利：撤职 + 除名 + 公示</li>
+          <li>关联交易：成员本人或关联方接包的，须 B 级提案全员表决，关联方全程回避</li>
+          <li>兼任限制：协同者可兼任但须申报；一人最多一个 P0；领取 C08 报销/补贴者不得任审核类职位</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#B01">B01</a> · <a href="#C08">C08</a> · <a href="#C01">C01</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="B06">
+      <div class="doc-head"><a class="doc-title" href="#B06"><span class="doc-no">B06</span><span class="doc-name">争议解决与吹哨人保护制度</span></a><span class="doc-ver">v1.1</span></div>
+      <p class="doc-tag">行为准则、五级争议分级、内部仲裁（3 人庭）+ 全网仲裁（全民裁决）、吹哨人保护。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>行为准则：尊重建设性讨论；涉境内传播内容遵守 C02；管理动作留痕</li>
+          <li>五级争议：部门内 → 跨部门 → 成员权益 → 全局公共 → 涉商业主体（移交法务）；逐级上诉一次，仲裁裁决终局</li>
+          <li>内部仲裁：3 人庭从无利害关系成员池随机抽选，双方各 1 次否决权，组庭后 15 日内裁决、裁决书脱敏公示</li>
+          <li>全网仲裁：影响全体成员权益的公共事项一人一票全民裁决，禁用积分附加权，可衔接罢免程序</li>
+          <li>吹哨人：实名 + 匿名双渠道直达主理人，禁止报复，恶意举报反坐</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#B01">B01</a> · <a href="#C02">C02</a> · <a href="#D04">D04</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="B07">
+      <div class="doc-head"><a class="doc-title" href="#B07"><span class="doc-no">B07</span><span class="doc-name">长老会章程</span></a><span class="doc-ver">v1.1</span></div>
+      <p class="doc-tag">名誉性议事机构：荣誉礼遇给足、市场类成型提案先议权，但远离权力中心——献策可，裁判不可。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>定位：延揽市场侧有实绩的领袖人物，授荣誉与礼遇；不设预算、不管人事、不受理仲裁</li>
+          <li>准入：主理人提名 + 四部负责人联署 + 公示 7 天；任命书 + 徽章链上存证</li>
+          <li>礼遇：专属称谓、专属成就序列、专属议事频道、对外署名尊衔、活动座次</li>
+          <li>先议权：市场类提案成型并经合规预审后先交长老会，内部 DAO 一人一票，出具《长老议事意见书》附案公示；限 5 个工作日，逾期视为无异议</li>
+          <li>权力边界：意见不具约束力、无否决权、不计入主投票权重；不得任主理人/负责人/仲裁员/审核岗位；涉己提案回避表决</li>
+          <li>纪律：违反行为准则或合规红线的，警告直至解除席位并公示</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#B01">B01</a> · <a href="#B02">B02</a> · <a href="#B05">B05</a> · <a href="#C02">C02</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="B08">
+      <div class="doc-head"><a class="doc-title" href="#B08"><span class="doc-no">B08</span><span class="doc-name">未成案提案保密制度</span></a><span class="doc-ver">v1.1</span></div>
+      <p class="doc-tag">最小保密制度、全员公开适用：一条管住信息（未成案不出部门边界），一条管住人（治理部门准入限制），双重隔离防运动员变裁判。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>核心禁令：未成案提案信息不得传播出部门边界——无论对象是谁、无论何种渠道；"把把关""聊聊方向"等变相透露同禁，以实质内容可否推断提案方向为判断标准</li>
+          <li>反向义务：收到部门外打探、试探、请托应当场拒绝，24 小时内书面报告部门负责人与主理人</li>
+          <li>配套准入（见 <a href="#B02">B02</a>）：以业绩、拉新促单等结果性收入为主的市场侧高业绩人员，不得加入治理部门、不得任审核岗位；准入审查由部门负责人执行、主理人复核</li>
+          <li>最小知密圈：起草人、对口部门负责人、协同者（跨部门时）、主理人，名单由起草部门登记；未成案文档标注"未成案·限部门内"</li>
+          <li>违规处理：越界传播视情节警告/暂停权限/除名；致提案被实质塑形的，提案程序性撤销重走 B03；部门负责人未尽管理责任同责；举报依 B06 吹哨人保护</li>
+          <li>制度边界：仅约束"未成案信息"一个对象，不扩张解释、不另设密级体系；成型之后依公示制度公开</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#B03">B03</a> · <a href="#B06">B06</a> · <a href="#B02">B02</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============ C 层 · 合规层 ============ -->
+<section id="layerC" class="wrap" data-spy>
+  <div class="sec-head reveal">
+    <span class="sec-letter">C</span>
+    <h2>合规层 · 7 份</h2>
+    <p>C01 为全体文件之母法，与本手册冲突的内容以更严格者为准；C 层文件不得与 C01 冲突</p>
+  </div>
+  <div class="doc-grid">
+
+    <article class="doc reveal" id="C01">
+      <div class="doc-head"><a class="doc-title" href="#C01"><span class="doc-no">C01</span><span class="doc-name">合规红线手册</span></a><span class="doc-flag gold">母法</span><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">非吸四要件绝缘、42 号文专章、传销/广告/外汇红线、报销补贴边界——自查口诀：不收钱、不承诺、不宣传集资、不发代币。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>非吸四要件逐项绝缘：无许可问题（非金融机构）、不公开宣传集资、无利诱（积分永不兑现金）、无社会性（无资金池即无吸收客体）</li>
+          <li>42 号文专章：境外主体不得向境内提供涉币服务；境内协助者追责；控制链声明必须查清（A 层优先事项）</li>
+          <li>广告法 25 条 + 737 条例：不承诺收益、不发布集资内容；成员个人号转发集资内容个人担责</li>
+          <li>传销三特征全禁：入门费、拉人头、团队计酬——"团队长中转发放"模式永久废止</li>
+          <li>外汇红线：境内活动不得以 U 结算，报销补贴一律人民币合规渠道</li>
+          <li>季度适用性复核；本手册不构成法律意见，重大决策须法务复核</li>
+        </ul>
+      </details>
+      <div class="doc-foot">被引用：全部 B/C/D 层文件 ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="C02">
+      <div class="doc-head"><a class="doc-title" href="#C02"><span class="doc-no">C02</span><span class="doc-name">对外宣传与话术负面清单</span></a><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">四类禁用表述 + 合规替代表述 + 四场景话术规范 + 发布前自查三问。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>绝对禁用四类：收益承诺类（保本/月化/零风险）、集资投资类（入股/众筹/锁仓返利）、虚拟货币类（买币/积分换钱）、拉人头层级类（发展团队/入门费）</li>
+          <li>每类配合规替代："购买增值服务""成为社区成员""积分无现金价值、不可兑换"</li>
+          <li>成员个人账号以 DAO/黄金屋名义发布视同官方内容；直播沙龙讲师须合规话术培训持证上岗</li>
+          <li>标准答复："积分是贡献记录，用来评定成就和社区贡献，没有现金价值"</li>
+          <li>审查追责：品宣部前置审查，违规内容 2 小时内上报、立即下线留证</li>
+          <li>发布前自查三问：有没有收益暗示？有没有涉币涉集资涉层级？经不经得起监管/媒体/法院看全文？</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#C01">C01</a> · <a href="#D05">D05</a> · <a href="#D04">D04</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc removed-card reveal" id="C03">
+      <div class="doc-head"><a class="doc-title" href="#C03"><span class="doc-no">C03</span><span class="doc-name">（编号留空）</span></a></div>
+      <p class="doc-tag">原《增值服务销售合同模板》已移除——DAO 无签署法律文件的权力，销售合同归商业主体文件体系管理。</p>
+      <div class="doc-foot"><a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="C04">
+      <div class="doc-head"><a class="doc-title" href="#C04"><span class="doc-no">C04</span><span class="doc-name">风险提示与免责声明</span></a><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">无收益承诺、积分特别说明（境内条款·重点）、民法典 506 条免责边界。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>服务性质：服务买卖，对价固定、交付标准明确；不构成投资建议、理财建议或收益承诺</li>
+          <li>积分特别说明：无现金价值、不可兑换、不可转让、不设二级市场；不代表任何资产权益；声称可收购兑现积分的行为涉嫌诈骗</li>
+          <li>境内特别条款：境内涉币参与不受法律保护，后果自担；DAO 不提供、不参与、不协助任何境内涉币行为</li>
+          <li>永不兑付条款 + 修改限制条款：任何赋予积分经济利益的修订自始无效</li>
+          <li>写作边界：不免除故意/重大过失责任（民法典 506 条）；社区信息为个人观点</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#C01">C01</a> · <a href="#D03">D03</a> · <a href="#B01">B01</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="C05">
+      <div class="doc-head"><a class="doc-title" href="#C05"><span class="doc-no">C05</span><span class="doc-name">活动（沙龙）合规备案规范</span></a><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">三级审核、现场禁令、积分直发、费用按 C08 报销、现场感知上报。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>活动由市场协同部承接落地；事业部不得直接发起活动，策划案过审后移交执行</li>
+          <li>三级审核：内容审核（市场协同部初审 + 教育部复核）→ 形式备案（地点/时间/人数/宴请/物料系统上报）→ 结果审核（活动后 7 日内事实核查纪要）</li>
+          <li>现场禁令：不收取任何形式的入金订金、不宣传积分兑钱与代币交易、不发展层级计酬、不以 USDT 结算任何费用</li>
+          <li>活动激励以积分直发到参与者账户，台账公开——永久废止"团队长中转、静默发放"</li>
+          <li>现场感知：活动负责人当场制止违规苗头，聚集性投诉/监管问询 2 小时内上报主理人（联动 <a href="#D04">D04</a>）</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#C01">C01</a> · <a href="#C02">C02</a> · <a href="#C08">C08</a> · <a href="#D02">D02</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="C06">
+      <div class="doc-head"><a class="doc-title" href="#C06"><span class="doc-no">C06</span><span class="doc-name">反洗钱与资金来源审查制度</span></a><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">KYC 三级分级、资金来源审查要点、DAO 场景条款、制裁名单筛查。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>KYC 分级：标准级（基础身份识别）→ 增强级（大额/机构/跨境：资金来源说明 + 受益所有人识别）→ 禁止级（制裁名单命中：拒绝交易并记录上报）</li>
+          <li>异常特征加强审查：短期多账户集中付款、第三方代付、拆分支付</li>
+          <li>不接受境内个人以虚拟货币支付；任何成员不得为第三方代收代付服务款——违者除名并移交法务</li>
+          <li>DAO 无资金池，制度本身不触发资金审查义务；但 C08 报销/补贴发放、活动报销流程适用本制度</li>
+          <li>可疑交易报告由商业主体合规负责人向注册地监管机构提交——DAO 不直接接触监管报送</li>
+          <li>P0 及涉活动/报销/讲师管理成员每年一次 AML 培训，年度抽样审计</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#C01">C01</a> · <a href="#C08">C08</a> · <a href="#B06">B06</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="C07">
+      <div class="doc-head"><a class="doc-title" href="#C07"><span class="doc-no">C07</span><span class="doc-name">境内客户准入与地域限制政策</span></a><span class="doc-ver">v1.1</span></div>
+      <p class="doc-tag">境内客户 = 纯消费者、境内成员 = 松散贡献者；系统开关分档，从严原则。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>境内客户仅保留"服务消费者"身份：可购买增值服务（人民币合规渠道）、可参与社区讨论，仅此而已</li>
+          <li>境内成员为松散贡献者：无固定协助义务、无任何报酬，费用按 C08 实报实销或象征性补贴</li>
+          <li>禁止：接收任何代币/SBT/链上资产、参与 SBT 领取、发展人员计酬与层级结构、代收代付款项</li>
+          <li>系统开关：支付渠道禁 U、境内积分只生成哈希存证、境内账号无 SBT/NFT 入口、境内分发仅用 C02 审查版本</li>
+          <li>从严原则：身份判定存疑时从宽按境内处理</li>
+          <li>政策边界：不构成对境内客户的歧视，服务交付与售后权利同等</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#C01">C01</a> · <a href="#C02">C02</a> · <a href="#C08">C08</a> · <a href="#D03">D03</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="C08">
+      <div class="doc-head"><a class="doc-title" href="#C08"><span class="doc-no">C08</span><span class="doc-name">费用报销与象征性补贴规则</span></a><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">实报实销为主、补贴统一标准定额象征性；DAO 不经手资金、不涉币、不与人数/层级/业绩挂钩。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>无报酬原则：贡献不等于劳动对价，货币支出只针对实际发生的费用，不表现为对劳务的计价</li>
+          <li>报销范围：活动费用、差旅费用、工具费用（均须事前审批 + 票据）；不予报销人头费/介绍费</li>
+          <li>补贴铁律：统一标准、定额、象征性，只与"贡献类型"挂钩——不得与发展人数、下线业绩、层级加成任何一项挂钩</li>
+          <li>DAO 不经手资金：商业主体直接支付至成员本人账户，DAO 只登记、公示与监督；不涉币</li>
+          <li>境内人员一律人民币合规渠道；台账编号化公示、哈希上链，每季度两名无利害关系成员抽样核验</li>
+          <li>虚报重复报销：追回款项 + 暂停报销资格 + 纪律处理；变相计酬的审批人同责</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#B01">B01</a> · <a href="#C01">C01</a> · <a href="#C07">C07</a> · <a href="#D07">D07</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============ D 层 · 运营层 ============ -->
+<section id="layerD" class="wrap" data-spy>
+  <div class="sec-head reveal">
+    <span class="sec-letter">D</span>
+    <h2>运营层 · 8 份</h2>
+    <p>运营层只使用积分，不出现任何货币表述——货币轨由商业主体依 C08 独立管理</p>
+  </div>
+  <div class="doc-grid">
+
+    <article class="doc reveal" id="D01">
+      <div class="doc-head"><a class="doc-title" href="#D01"><span class="doc-no">D01</span><span class="doc-name">年度预算与积分拨款制度</span></a><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">全积分计量、零货币表述；年度总额全民投票核定、限额与结转。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>年度积分预算总额由全体成员投票核定一次（建议初始额度【1,000,000】积分）</li>
+          <li>部门配额：历史发放数据 40% + 年度工作计划 40% + 主理人统筹调节池 20%</li>
+          <li>拨款流程：部门申请 → 负责人审批（限额内）/ 主理人审批（超额或跨部门）→ 台账登记 → 月度公示</li>
+          <li>单笔限额【5,000】积分；危机应急额度【20,000】积分，事后 48 小时内补备案</li>
+          <li>季度未用完可结转 1 个季度；年度结余自动清零回调节池；禁止折算货币、禁止预支下年度</li>
+          <li>积分轨与商业主体货币支出完全隔离；不得向成员暗示积分"相当于多少钱"</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#B01">B01</a> · <a href="#D02">D02</a> · <a href="#D07">D07</a> · <a href="#C02">C02</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="D02">
+      <div class="doc-head"><a class="doc-title" href="#D02"><span class="doc-no">D02</span><span class="doc-name">任务与悬赏管理规范</span></a><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">积分悬赏、直发无中转、公开台账——"团队长中转、静默发放"永久废止。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>任务五类：内容类 / 活动类 / 技术类 / 治理类 / 兜底类（P1 本职兜底不另计悬赏），定价区间由部门负责人在 D01 配额内确定</li>
+          <li>生命周期：发布 → 认领（P2 全网可认领，一人不超过 3 个）→ 执行 → 验收 → 7 日内直发 → 归档存证</li>
+          <li>悬赏一律积分发放：不发现金、不发代币、不经任何第三方中转</li>
+          <li>验收：发布人为第一验收人，返工以一次为限；恶意应付者暂停接单 30 天</li>
+          <li>发放台账五字段（编号/任务/认领人/数量/验收人/日期/哈希/地区档）公开可审计；境内记录仅哈希存证</li>
+          <li>任务积分计入 D03 总额，参与成就等级与治理权重评定；高质量完成记录是 P1 提名与 P0 换届参考</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#D01">D01</a> · <a href="#D03">D03</a> · <a href="#C08">C08</a> · <a href="#B06">B06</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="D03">
+      <div class="doc-head"><a class="doc-title" href="#D03"><span class="doc-no">D03</span><span class="doc-name">贡献积分与成就制度</span></a><span class="doc-ver">v1.1</span></div>
+      <p class="doc-tag">三不原则、存证分档（境内 = 哈希档）、成就五级；修改三不原则比照修宪级程序。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>三不原则（根本条款）：不兑换现金、不承诺经济利益、不设二级市场——修改须 90% 超级多数 + 四部一致 + 30 天冷却期</li>
+          <li>存证分档：境内人员仅哈希存证档／境外可用 SBT 徽章档／不使用可转账代币</li>
+          <li>成就五级：见习（注册即得）→ 熟手（1,000）→ 骨干（5,000，附加票上限 +2）→ 核心（20,000）→ 元老（50,000）</li>
+          <li>积分可兑换治理附加票：每满【100】分 1 张、上限 5 张/人，A 级修宪事项禁用</li>
+          <li>积分只增不减（作弊追回除外），更正记录追加上链不抹历史</li>
+          <li>附演进预留：积分标准机制（达标 P2 转 P1、竞争 P0）届时经 B 级提案生效；另预留 NFT 凭证体系（见 <a href="#D08">D08</a>）</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#B01">B01</a> · <a href="#B04">B04</a> · <a href="#C04">C04</a> · <a href="#C07">C07</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="D04">
+      <div class="doc-head"><a class="doc-title" href="#D04"><span class="doc-no">D04</span><span class="doc-name">危机公关应急预案</span></a><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">已有危机 2–4 小时首响、三级分级响应、发言人唯一、危机五条红线。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>危机分级：一级（监管问询/媒体负面/群体客诉/资金传闻）→ 全员应急 + 法务同步；二级（舆情发酵/谣言/活动违规）→ 部门级应急；三级（个别投诉）→ 常规响应</li>
+          <li>响应流程：感知 → 上报 → 首响（2–4 小时维稳策略：口径 + 动作 + 责任人）→ 协同处置 → 唯一发言人对外发声 → 7 日内复盘</li>
+          <li>协同分工：教育部管口径话术、品宣部管唯一出口、事业部事实核查、市场协同部现场安抚</li>
+          <li>涉"集资/传销"传闻口径：强调"服务买卖 + 开源贡献社区 + 积分无现金价值"，引用 <a href="#C04">C04</a> 声明，涉事内容立即下线</li>
+          <li>危机五条红线：不承诺收益补偿兑付、不隐瞒违法事实、不让被调查成员接触客户资金、不多头对外发声</li>
+          <li>应急积分额度【20,000】（依 <a href="#D01">D01</a>），事后 48 小时补备案；每年至少一次桌面演练</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#C01">C01</a> · <a href="#C04">C04</a> · <a href="#D01">D01</a> · <a href="#B06">B06</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="D05">
+      <div class="doc-head"><a class="doc-title" href="#D05"><span class="doc-no">D05</span><span class="doc-name">品牌与物料使用规范</span></a><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">物料四级分类、口径统一、合规前置审查、品牌联动一票否决。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>物料四级：官方物料（品宣部制作 + 事业部口径确认）／非官方物料（模板审批）／定制物料（逐项审批）／部门物料（统一版本）</li>
+          <li>对外口径以事业部标准口径为唯一依据，变更须走 B03 流程；多部门协同事项对外表述由协同者会签</li>
+          <li>合规前置：物料发布前品宣部审查，有权驳回不合理需求与通告措辞；境内渠道仅使用已审查版本</li>
+          <li>成员个人账号以 DAO/黄金屋名义发布内容，视同官方物料管理</li>
+          <li>品牌联动：对方涉币、涉集资、涉传销背景的一票否决；联动物料品宣部 + 主理人双签</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#C02">C02</a> · <a href="#C07">C07</a> · <a href="#B02">B02</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="D06">
+      <div class="doc-head"><a class="doc-title" href="#D06"><span class="doc-no">D06</span><span class="doc-name">部门工作规程 SOP</span></a><span class="doc-ver">v1.3</span></div>
+      <p class="doc-tag">四部职责（品宣部含自媒体运营与短视频）、不设评比只发积分、跨部门协同接口表。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>教育部：Web3 知识培训与线下飞行培训、合规话术应对与危机话术；讲师持证上岗；有权驳回有问题的培训内容与口径</li>
+          <li>事业部：标准口径与培训资料制定、产品营销计划案、合作意向过滤；单向传达制——不得直接向教育部以外社区传达、不得直接发起活动</li>
+          <li>品宣部：宣传物料与周边、官方通告唯一落地出口、自媒体运营（公众号/微博/视频号矩阵）、短视频策划制作发布与数据复盘</li>
+          <li>市场协同部：活动全流程依 <a href="#C05">C05</a> 落地、现场感知与 2 小时上报、活动激励积分直发</li>
+          <li>跨部门联络仅经协同者；部门例会每周一次、全员月度例会，纪要哈希存证</li>
+          <li>积分原则声明：DAO 无固定薪酬、积分无现金价值，因此不设评比、不设达标线，只按标准发放</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#B02">B02</a> · <a href="#C02">C02</a> · <a href="#C05">C05</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="D07">
+      <div class="doc-head"><a class="doc-title" href="#D07"><span class="doc-no">D07</span><span class="doc-name">信息披露与透明度月报制度</span></a><span class="doc-ver">v1.0</span></div>
+      <p class="doc-tag">六板块月报、台账哈希上链可验证、披露边界、连续两月未发视为治理事故。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>六板块月报：治理（提案与投票）／积分（台账汇总与配额执行率）／工作（四部摘要）／活动（C05 备案汇总）／合规（违规处置与话术巡查）／存证（哈希索引可自查验证）</li>
+          <li>每月 10 日前发布上月月报；关键台账同步哈希上链，任何人可验证</li>
+          <li>披露边界：个人积分明细只向本人与审计人开放，公开版脱敏编号化；吹哨人信息永不披露；商业主体未公开商业信息不属披露范围</li>
+          <li>任何成员可质询，主理人 7 日内答复；每季度两名无利害关系成员抽样核对台账</li>
+          <li>透明度定位："不发钱"更要"看得见"——积分与治理的完全透明是公信力之本</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#C05">C05</a> · <a href="#B06">B06</a> · <a href="#B01">B01</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+    <article class="doc reveal" id="D08">
+      <div class="doc-head"><a class="doc-title" href="#D08"><span class="doc-no">D08</span><span class="doc-name">角色与成就 NFT 凭证规范</span></a><span class="doc-flag gold">演进预留</span><span class="doc-ver">v1.1 未生效</span></div>
+      <p class="doc-tag">NFT 作为唯一数字凭证：身份/角色/成就上链，投票、任务发放、任务结算、治理操作预留"有凭证即有权限"验证。</p>
+      <details>
+        <summary>展开要点</summary>
+        <ul>
+          <li>凭证两类：成就 NFT 永久持有、不可吊销；身份/职位 NFT 任职期间为可吊销 SBT，卸任时重铸为荣誉版留于成员钱包（曾经的荣誉，不可再用于权限验证），继任者另铸新 NFT——罢免、除名不转荣誉版，直接失效</li>
+          <li>验证权限五场景：DAO 投票、任务发放（仅 P0/P1 凭证可发布）、任务结算、治理操作（提案/先议/组庭/预审）、任命公示（任命书与凭证编号互链）</li>
+          <li>形态红线写死：无现金价值（与 D03 三不原则一致）、角色默认 SBT、不设二级市场、不做寄售展示</li>
+          <li>境内人员不发 NFT：维持哈希存证档、链下凭证验证——避开 42 号文红线；修改根性条款比照修宪级程序</li>
+          <li>安全与过渡：钱包自管丢失不补发（链上记录可查）、被盗走仲裁冻结换绑、与现行账号体系设并存期</li>
+          <li>生效路径：B 级提案 + 发行合约审计 + C01 合规复核 + 商业主体合规意见，四条件同时满足</li>
+        </ul>
+      </details>
+      <div class="doc-foot">引用：<a href="#D03">D03</a> · <a href="#C01">C01</a> · <a href="#C07">C07</a> · <a href="#B07">B07</a> ｜ <a href="#overview">↑ 返回全景</a></div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============ 演进预留 ============ -->
+<section id="roadmap" class="wrap" data-spy>
+  <div class="sec-head reveal">
+    <span class="sec-letter">↗</span>
+    <h2>演进预留（尚未生效）</h2>
+    <p>两条预留轨道都有明确生效门槛，不会自行生长；当前积分仅为贡献记录与荣誉载体</p>
+  </div>
+  <div class="roadmap">
+    <div class="future reveal">
+      <div class="f-tag">TRACK 01 · 见 D03 附注</div>
+      <h3>积分标准机制</h3>
+      <ul>
+        <li>制度稳定运行，积累贡献数据</li>
+        <li>增设积分标准：达标流动成员（P2）转常任成员（P1）</li>
+        <li>常任成员可竞争部门负责人（P0）岗位</li>
+      </ul>
+      <div class="cond">生效条件：经 B03 B 级提案审议 + 全体成员投票通过；生效前不设任何达标线、不触发任何身份变动。</div>
+    </div>
+    <div class="future reveal">
+      <div class="f-tag">TRACK 02 · 见 <a href="#D08" style="color:#C9A869;text-decoration:none">D08</a></div>
+      <h3>NFT 凭证体系</h3>
+      <ul>
+        <li>身份 / 角色 / 成就铸造 NFT，作唯一数字奖状与证书</li>
+        <li>投票、任务发放、任务结算、治理操作"有凭证即有权限"</li>
+        <li>角色凭证可吊销、成就凭证终身持有；境内不发 NFT</li>
+      </ul>
+      <div class="cond">生效条件：B 级提案 + 发行合约审计 + C01 合规复核 + 商业主体合规意见，四者同时满足。</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <b>GoldHouse DAO 制度体系 · v1.7</b>
+      <div style="margin-top:6px">23 份制度文件 · B 治理 8 / C 合规 7 / D 运营 8 · 2026-12-12</div>
+    </div>
+    <div class="disc">本页面为制度介绍与导读，全部内容以制度文档包正式文本为准；其中合规相关内容依据现行有效法规整理，不构成法律意见，重大决策须经商业主体法务及执业律师复核。B08 为最小保密制度：未成案信息不出部门边界、全员适用。</div>
+  </div>
+</footer>
+
+<button id="toTop" aria-label="回到顶部">↑</button>
+
+<script>
+(function(){
+  "use strict";
+  // 阅读进度条
+  var bar = document.getElementById('progress');
+  var toTop = document.getElementById('toTop');
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max * 100) : 0) + '%';
+    toTop.classList.toggle('show', h.scrollTop > 600);
+  }
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  toTop.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+  // 进入视口淡入
+  var revealIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); revealIO.unobserve(e.target); }
+    });
+  }, {threshold: .08});
+  document.querySelectorAll('.reveal').forEach(function(el){ revealIO.observe(el); });
+
+  // Scrollspy：高亮当前章节导航
+  var links = Array.prototype.slice.call(document.querySelectorAll('#navLinks a'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('[data-spy]'));
+  var spyIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      var id = e.target.id;
+      links.forEach(function(a){
+        a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+      });
+    });
+  }, {rootMargin:'-30% 0px -60% 0px'});
+  sections.forEach(function(s){ spyIO.observe(s); });
+})();
+</script>
+</body>
+</html>
