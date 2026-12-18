@@ -18,6 +18,7 @@ GoldHouse_DAO_Data/
 ├── accounts/
 │   ├── applications/          # 职位/部门申请与审核结论（加入部门 / 常任 P1 / 负责人 P0）
 │   ├── remarks/               # 管理员备注（YYYY-MM-DD-<地址>.md，事实记录）
+│   ├── roles/                 # 管理员直设职位/标签与任免留痕（role_set / admin_kind_set，YYYY-MM-DD-<地址>.md，任免追加 -adminkind）
 │   └── rebind/                # 钱包找回复核记录（旧地址 → 新地址，GA 验证标记）
 ├── reviews/<YYYY-MM-DD>/      # 审核留痕（提案/任务每次通过、驳回、归档）
 ├── config/                    # 公开配置快照（投票参数、主页文案；不含密钥）
